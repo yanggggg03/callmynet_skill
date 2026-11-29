@@ -69,8 +69,14 @@ async function pollTraining(){
   finally{T.polling=false;}
   if(S.trainingActive)setTimeout(pollTraining,1800);
 }
-$('add-training-model').onclick=()=>{
-  if(S.trainingActive||!T.types.length)return;
+$('add-training-model').onclick=async()=>{
+  if(S.trainingActive||S.busy)return;
+  if(!S.connected||!T.types.length){
+    if(!await health()||!T.types.length){
+      notice('无法加载模型类型：'+(S.connectionError||'服务未返回可用的网络类型')+'。请重新运行 Open-CallMyNet.cmd，并使用启动器打开的页面。','error');
+      return;
+    }
+  }
   if(T.drafts.length>=16){notice('单次最多配置16个模型。','error');return;}
   const id='model_'+Date.now().toString(36)+'_'+T.drafts.length;
   T.drafts.push({id,type:T.types[0].id,label:T.types[0].label+' '+(T.drafts.length+1)});renderTrainingDrafts();syncTrainingControls();
@@ -103,5 +109,5 @@ $('training-template').onclick=()=>download(localWorkbook([{name:'training',head
 health().then(connected=>{
   syncTrainingControls();
   if(connected){notice('本地服务已连接。可先训练模型，或选择已有权重进行预测。');pollTraining();}
-  else notice('未连接本地服务。请启动项目中的 start_panel.ps1，或在连接设置中填写地址。','error');
+  else notice('未连接本地服务：'+S.connectionError+'。请重新运行 Open-CallMyNet.cmd，并使用启动器打开的页面。','error');
 });

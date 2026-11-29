@@ -29,14 +29,14 @@ async function health() {
   try {
     const health = await api('/api/health');
     const count = health.models.filter(m=>m.checkpoint_ready).length;
-    S.connected=true;S.readyModels=count;S.models=health.models;
+    S.connected=true;S.connectionError='';S.readyModels=count;S.models=health.models;
     if(typeof refreshModelSelection==='function')refreshModelSelection(health);
     $('connection').textContent = `本地服务已连接 · 权重 ${count}/${health.models.length}`;
     $('connection').className = 'connection ready';
     $('model-chips').innerHTML = health.models.map(m=>`<span class="${m.checkpoint_ready?'ready':''}">${escapeHTML(m.label)} ${m.checkpoint_ready?'✓':'待训练'}</span>`).join('');
     syncControls();return true;
   } catch(error) {
-    S.connected=false;S.readyModels=0;
+    S.connected=false;S.readyModels=0;S.connectionError=error.message;
     $('connection').textContent = '未连接本地服务'; $('connection').className = 'connection';syncControls();
     return false;
   }
