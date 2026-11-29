@@ -15,7 +15,9 @@ For foreground use, run `python -B scripts/server.py` and open `http://127.0.0.1
 
 ## Train
 
-Let the user select model types, names and count. Built-in types are residual MLP, Fourier ResMLP and conditional Flow; a type may appear more than once.
+Let the user select model types, names and count. Built-in types are residual MLP, Fourier ResMLP, conditional Flow, high-reflection MDN and response-initialized residual ensemble; a type may appear more than once. All five use the same training schema and prediction/export interface.
+
+The MDN and residual ensemble are new implementations based on two legacy PKL designs and need new training. The residual baseline uses learned response search because the original physics formula is unavailable. See the network designs in [training.md](references/training.md); legacy PKLs are not compatible checkpoints.
 
 Use measured data with initial magnitude/phase, L1/L2 and matched magnitude/phase. Select initial and matched magnitude units separately. Phases and electrical lengths are in degrees. Two-column prediction files cannot train a model.
 

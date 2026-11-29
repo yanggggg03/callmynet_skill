@@ -59,7 +59,9 @@ def parameters(payload, config):
                 'blocks': 4, 'layers': 8, 'batch_size': 128, 'candidates': 32,
                 'fourier_features': 32, 'fourier_scale': 1., 'surrogate_width': 96,
                 'lr': .001, 'response_weight': .05, 'seed': 42, 'threads': 2,
-                'device': config.get('device', 'cpu')}
+                'device': config.get('device', 'cpu'),
+                'mdn_components': 5, 'ensemble_size': 10, 'baseline_grid': 9,
+                'residual_limit': .25, 'aux_weight': .2, 'high_reflection_weight': 2.}
     supplied = payload.get('parameters') or {}
     if set(supplied) - set(defaults):
         raise ValueError('存在未知训练参数')
@@ -67,17 +69,21 @@ def parameters(payload, config):
     limits = {'epochs': (1, 10000), 'surrogate_epochs': (1, 10000), 'patience': (1, 10000),
               'width': (8, 2048), 'blocks': (1, 32), 'layers': (1, 32),
               'batch_size': (1, 8192), 'candidates': (1, 1024), 'fourier_features': (1, 512),
-              'surrogate_width': (8, 2048), 'seed': (0, 2**31-1), 'threads': (1, 64)}
+              'surrogate_width': (8, 2048), 'seed': (0, 2**31-1), 'threads': (1, 64),
+              'mdn_components': (1, 32), 'ensemble_size': (1, 16), 'baseline_grid': (2, 33)}
     for key, (low, high) in limits.items():
         value = finite(defaults[key], key)
         if not value.is_integer() or not low <= value <= high:
             raise ValueError(f'{key}须为{low}～{high}的整数')
         defaults[key] = int(value)
-    for key in ('lr', 'fourier_scale', 'response_weight'):
+    for key in ('lr', 'fourier_scale', 'response_weight', 'aux_weight', 'high_reflection_weight'):
         value = finite(defaults[key], key)
-        if not (0 <= value <= 100) or (key != 'response_weight' and value == 0):
+        if not (0 <= value <= 100) or (key in ('lr', 'fourier_scale') and value == 0):
             raise ValueError(f'{key}超出有效范围')
         defaults[key] = value
+    defaults['residual_limit'] = finite(defaults['residual_limit'], 'residual_limit')
+    if not 0 < defaults['residual_limit'] <= 1:
+        raise ValueError('residual_limit须大于0且不超过1（归一化动作范围）')
     if defaults['device'] not in ('cpu', 'cuda'):
         raise ValueError('device仅支持cpu或cuda')
     return defaults
@@ -170,7 +176,7 @@ class TrainingService:
             self.process = subprocess.Popen([self.python, '-X', 'utf8', '-u', '-B', str(ROOT / 'scripts/training_worker.py'), '--request', str(request_path)],
                                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding='utf-8', errors='replace', **flags)
             process = self.process
-        with (folder / 'training.log').open('a', encoding='utf-8') as log:
+        with process.stdout, (folder / 'training.log').open('a', encoding='utf-8') as log:
             for line in process.stdout:
                 line = line.rstrip()
                 log.write(line+'\n');log.flush()

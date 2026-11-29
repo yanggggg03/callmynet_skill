@@ -7,6 +7,8 @@ BUILTINS = {
     'residual_mlp': ('残差 MLP', 'models/residual_mlp'),
     'fourier_resmlp': ('Fourier ResMLP', 'models/fourier_resmlp'),
     'conditional_flow': ('条件 Flow', 'models/conditional_flow'),
+    'mdn_high_reflection': ('MDN 高反射多解（重构）', 'models/mdn_high_reflection'),
+    'response_residual_aux': ('响应初值残差集成（重构）', 'models/response_residual_aux'),
 }
 
 

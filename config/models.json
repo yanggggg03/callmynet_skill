@@ -23,6 +23,16 @@
       "id": "conditional_flow",
       "label": "条件 Flow",
       "checkpoint": "runs/conditional_flow/best.pt"
+    },
+    {
+      "id": "mdn_high_reflection",
+      "label": "MDN 高反射多解（重构）",
+      "checkpoint": "runs/mdn_high_reflection/best.pt"
+    },
+    {
+      "id": "response_residual_aux",
+      "label": "响应初值残差集成（重构）",
+      "checkpoint": "runs/response_residual_aux/best.pt"
     }
   ]
 }

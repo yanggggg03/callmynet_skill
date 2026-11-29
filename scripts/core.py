@@ -19,6 +19,7 @@ from model_registry import registry, resolve_model, valid_id
 ROOT = Path(__file__).resolve().parents[1]
 MODEL_IDS = ("residual_mlp", "fourier_resmlp", "conditional_flow")
 LABELS = dict(zip(MODEL_IDS, ("残差 MLP", "Fourier ResMLP", "条件 Flow")))
+LABELS.update(mdn_high_reflection="MDN 高反射多解（重构）", response_residual_aux="响应初值残差集成（重构）")
 LIMIT_ROWS = 1000
 
 
@@ -59,7 +60,7 @@ def load_config(path=None):
 
 def status(config):
     return {
-        "service": "callmynet-skill", "version": "2.0.0",
+        "service": "callmynet-skill", "version": "2.1.0",
         "model_types": [{k: v[k] for k in ('id', 'label')} for v in registry(config).values()],
         "models": [{"id": m["id"], "type": m.get('type', m['id']), "label": m.get("label", LABELS.get(m["id"], m['id'])),
                     "checkpoint": m['checkpoint'],
@@ -131,7 +132,7 @@ def file_rows(payload):
 
 
 def worker(config, model, request):
-    command = [config["python_executable"], "-B", str(ROOT / "scripts/model_worker.py")]
+    command = [config["python_executable"], "-X", "utf8", "-B", str(ROOT / "scripts/model_worker.py")]
     body = {"model_id": model["id"], "checkpoint": model["checkpoint"],
             "runtime_dir": resolve_model(model, config)['runtime_dir'],
             "seed": config.get("seed", 42), "threads": config.get("threads", 2),

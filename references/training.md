@@ -27,7 +27,7 @@
 }
 ```
 
-接口返回 202，任务在后台运行。`models` 支持 1～16 项，类型可重复，ID 须唯一：以小写字母开头，最多 64 位，仅含小写字母、数字和下划线。内置类型为 `residual_mlp`、`fourier_resmlp`、`conditional_flow`。
+接口返回 202，任务在后台运行。`models` 支持 1～16 项，类型可重复，ID 须唯一：以小写字母开头，最多 64 位，仅含小写字母、数字和下划线。五类内置网络见下表。
 
 其他参数包括 `width`、`blocks`、`layers`、`fourier_features`、`fourier_scale`、`surrogate_width`、`lr`、`response_weight`、`threads` 和 `candidates`，校验规则见 `scripts/training_service.py`。
 
@@ -56,6 +56,43 @@ runs/training/<任务编号>/
 ```
 
 每个检查点包含结构配置、逆向网络、响应代理、标准化、单位与训练指纹。启用任务时写入基础配置旁的 `*.active.local.json`，旧任务和基础配置保留。
+
+## 网络设计
+
+| type | 方法 |
+| --- | --- |
+| residual_mlp | 残差 MLP |
+| fourier_resmlp | Fourier 特征与残差 MLP |
+| conditional_flow | 条件 Flow 多候选生成 |
+| mdn_high_reflection | 高反射加权的混合密度网络 |
+| response_residual_aux | 响应初值、残差 MLP 集成与辅助匹配任务 |
+
+五类网络均接收同一六列训练表及固定划分，不需要额外提供物理初值。预测输入为初始幅值、相位，输出经共用评估器评分的 L1、L2、匹配后复反射系数。API、波形绑定和 Excel 格式一致；候选数量随网络变化。
+
+### 高反射 MDN
+
+对应 `mdn_scheme1_highL0_focus.pkl` 的三维特征、两层主干和 pi/mu/sigma 输出头。默认 5 个混合分量，保留多解候选和高初始反射加权。候选先包含分量中心，再按固定种子采样，统一评分选优。
+
+本实现将三维输入定义为线性幅值、sin 相位、cos 相位；主干采用 SiLU，归一化电长度采用有界 logistic-normal 混合密度。监督损失为加权负对数似然，高反射权重为 `1 + high_reflection_weight * sigmoid((|Gamma0|-0.85)/0.05)`，另加响应功率正则。原文件的 L0 定义、激活与输出单位不完整，因此这些是本项目明确采用的适配约定。
+
+### 响应初值残差集成
+
+对应 `PhysResidual_MLP_L1L2_MatchAux_model.pkl` 的七维特征、10 个 ReLU MLP、二维残差和二维匹配辅助任务。先在电长度边界内用训练集拟合的响应代理搜索网格初值，再由集成成员修正。
+
+七维输入为缩放 dB 幅值、线性幅值、相位/180、sin 相位、cos 相位和两维归一化初值。各成员独立初始化，损失包含电长度 MSE、辅助复反射系数 MSE 和响应功率正则。残差限制在归一化范围内，最终动作限于训练边界；成员动作、成员均值和初值共同参与评分。
+
+原文件未提供 `L1_phy/L2_phy` 公式和完整输出解释，本实现用响应搜索替代物理初值，并将辅助目标定义为匹配后复反射系数。两类网络均重新训练，不载入原 PKL 权重；新实现位于 `models/reconstructed_runtime/`。
+
+| 新增参数 | 默认 | 范围 |
+| --- | ---: | --- |
+| mdn_components | 5 | 整数 1～32 |
+| high_reflection_weight | 2 | 0～100 |
+| ensemble_size | 10 | 整数 1～16 |
+| baseline_grid | 9 | 每轴整数 2～33 |
+| residual_limit | 0.25 | 大于 0 且不超过 1 |
+| aux_weight | 0.2 | 0～100 |
+
+参数放在训练请求的 `parameters` 中，面板也提供对应控件。`width` 控制新网络隐藏层宽度。要比较五类网络，在同一任务中添加五类，完成后启用该任务。
 
 ## 注册网络
 

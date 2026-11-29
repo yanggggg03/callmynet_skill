@@ -1,8 +1,8 @@
 'use strict';
 const $ = id => document.getElementById(id);
 let IDS = ['residual_mlp', 'fourier_resmlp', 'conditional_flow'];
-const LABELS = {residual_mlp:'残差 MLP', fourier_resmlp:'Fourier ResMLP', conditional_flow:'条件 Flow'};
-const COLORS = {residual_mlp:'#4a84dd', fourier_resmlp:'#d99a39', conditional_flow:'#129679'};
+const LABELS = {residual_mlp:'残差 MLP', fourier_resmlp:'Fourier ResMLP', conditional_flow:'条件 Flow',mdn_high_reflection:'MDN 高反射多解（重构）',response_residual_aux:'响应初值残差集成（重构）'};
+const COLORS = {residual_mlp:'#4a84dd', fourier_resmlp:'#d99a39', conditional_flow:'#129679',mdn_high_reflection:'#8c63d7',response_residual_aux:'#d25879'};
 const S = {bundle:null, batch:null, filename:'', inputMode:'file', models:[], selected:new Set(), trainingActive:false, connected:false, readyModels:0, job:'idle', analysis:null, visible:new Set(IDS), api:localStorage.getItem('callmynet-api') || '', busy:false};
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num = (value, digits=2) => value === null || value === undefined ? '—' : Number(value).toFixed(digits);

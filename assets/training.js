@@ -21,7 +21,18 @@ function refreshEvaluator(preferred){
 }
 function renderTrainingDrafts(){
   $('training-models').innerHTML=T.drafts.map((m,i)=>`<div class="training-model-row"><span class="draft-index">${i+1}</span><label>网络类型<select data-field="type" data-index="${i}">${T.types.map(kind=>`<option value="${escapeHTML(kind.id)}" ${m.type===kind.id?'selected':''}>${escapeHTML(kind.label)}</option>`).join('')}</select></label><label>模型名称<input data-field="label" data-index="${i}" value="${escapeHTML(m.label)}" maxlength="80"></label><button class="link" data-remove="${i}" aria-label="删除模型 ${i+1}">移除</button></div>`).join('');
-  document.querySelectorAll('#training-models [data-field]').forEach(input=>input.onchange=()=>{T.drafts[Number(input.dataset.index)][input.dataset.field]=input.value;});
+  document.querySelectorAll('#training-models [data-field]').forEach(input=>input.onchange=()=>{
+    const draft=T.drafts[Number(input.dataset.index)],field=input.dataset.field;
+    if(field==='type'){
+      const previous=T.types.find(kind=>kind.id===draft.type),next=T.types.find(kind=>kind.id===input.value);
+      if(previous&&next){
+        const suffix=draft.label.slice(previous.label.length);
+        if(draft.label===previous.label||(draft.label.startsWith(previous.label)&&/^ \d+$/.test(suffix)))draft.label=next.label+suffix;
+      }
+    }
+    draft[field]=input.value;
+    if(field==='type')renderTrainingDrafts();
+  });
   document.querySelectorAll('#training-models [data-remove]').forEach(button=>button.onclick=()=>{if(S.trainingActive)return;T.drafts.splice(Number(button.dataset.remove),1);renderTrainingDrafts();syncTrainingControls();});
 }
 function syncTrainingControls(){
@@ -30,7 +41,7 @@ function syncTrainingControls(){
   $('training-cancel').disabled=!active||T.job?.status==='cancelling';
   $('training-activate').disabled=active||S.busy||T.job?.status!=='completed'||T.job?.activated;
   $('training-activate').textContent=T.job?.activated?'本次权重已启用':'启用本次权重';
-  for(const id of ['training-file','training-input-unit','training-output-unit','add-training-model','train-epochs','train-surrogate-epochs','train-patience','train-batch-size','train-seed','train-device'])$(id).disabled=editingBlocked;
+  for(const id of ['training-file','training-input-unit','training-output-unit','add-training-model','train-epochs','train-surrogate-epochs','train-patience','train-batch-size','train-seed','train-device','train-mdn-components','train-high-reflection-weight','train-ensemble-size','train-baseline-grid','train-residual-limit','train-aux-weight'])$(id).disabled=editingBlocked;
   document.querySelectorAll('#training-models input,#training-models select,#training-models button').forEach(el=>el.disabled=editingBlocked);
 }
 function renderTrainingJob(job){
@@ -74,7 +85,7 @@ $('training-start').onclick=()=>busy(async()=>{
   if(!T.file||!T.drafts.length)throw Error('请选择训练数据并添加模型。');
   $('training-file-status').textContent=`正在上传和校验：${T.file.name}`;
   const payload=await upload(T.file);
-  const parameters={epochs:Number($('train-epochs').value),surrogate_epochs:Number($('train-surrogate-epochs').value),patience:Number($('train-patience').value),batch_size:Number($('train-batch-size').value),seed:Number($('train-seed').value),device:$('train-device').value};
+  const parameters={epochs:Number($('train-epochs').value),surrogate_epochs:Number($('train-surrogate-epochs').value),patience:Number($('train-patience').value),batch_size:Number($('train-batch-size').value),seed:Number($('train-seed').value),device:$('train-device').value,mdn_components:Number($('train-mdn-components').value),high_reflection_weight:Number($('train-high-reflection-weight').value),ensemble_size:Number($('train-ensemble-size').value),baseline_grid:Number($('train-baseline-grid').value),residual_limit:Number($('train-residual-limit').value),aux_weight:Number($('train-aux-weight').value)};
   try{
     const job=await api('/api/training/start',{...payload,models:T.drafts,magnitude_unit:$('training-input-unit').value,matched_magnitude_unit:$('training-output-unit').value,parameters});
     $('training-file-status').textContent=`训练数据校验通过：${job.filename} · ${job.rows} 条。`;

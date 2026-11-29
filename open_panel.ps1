@@ -10,13 +10,29 @@ $panelUrl = "http://127.0.0.1:$Port/"
 function Test-Panel {
     try {
         $health = Invoke-RestMethod -Uri "${panelUrl}api/health" -TimeoutSec 2
-        return ($health.service -eq 'callmynet-skill' -and $health.version -like '2.*')
+        return ($health.service -eq 'callmynet-skill' -and [version]$health.version -ge [version]'2.1.0')
     } catch { return $false }
+}
+
+function Test-LocalPort {
+    $client = [System.Net.Sockets.TcpClient]::new()
+    try { $client.Connect('127.0.0.1', $Port); return $true }
+    catch { return $false }
+    finally { $client.Dispose() }
+}
+
+# Reuse a current service or find a free port without stopping older versions.
+$lastPort = [Math]::Min(65535, $Port + 20)
+while (-not (Test-Panel)) {
+    if (-not (Test-LocalPort)) { break }
+    if ($Port -ge $lastPort) { throw 'No available panel port; specify another -Port.' }
+    $Port++
+    $panelUrl = "http://127.0.0.1:$Port/"
 }
 
 $startedProcess = $null
 if (-not (Test-Panel)) {
-    if (Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue) {
+    if (Test-LocalPort) {
         throw "Port $Port is occupied by another service. Choose a different -Port."
     }
     if (-not $Config) { $Config = Join-Path $PSScriptRoot 'config\models.json' }

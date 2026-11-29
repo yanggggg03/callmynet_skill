@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>CallMyNet · 模型训练与调节工作台</title>
-  <link rel="stylesheet" href="assets/style.css?v=2.0.0">
+  <link rel="stylesheet" href="assets/style.css?v=2.1.0">
 </head>
 <body>
   <header class="topbar"><a class="brand" href="./"><span class="brand-mark">≈</span><span>CallMyNet <small>调节工作台</small></span></a><div class="top-right"><span class="connection" id="connection">正在连接本地服务</span><a href="https://github.com/yanggggg03/callmynet_skill" target="_blank" rel="noreferrer">GitHub ↗</a><button class="quiet" id="settings-toggle">连接设置</button></div></header>
@@ -14,7 +14,7 @@
     <div class="notice" id="notice" role="status">正在检查推理服务与模型权重。</div>
     <section class="card training-panel">
       <div class="section-heading"><div><span class="step">训练</span><h2>本地模型训练</h2></div><span class="badge" id="training-badge">尚未开始</span></div>
-      <p class="training-intro">添加需要的模型，上传同一份训练数据。每个模型独立生成 best.pt，共用固定的数据划分。</p>
+      <p class="training-intro">五类网络使用同一份六列训练数据，各自保存权重，共用固定划分和预测输出格式。</p>
       <div class="training-layout"><div>
         <div class="field-heading"><strong>参与训练的模型</strong><button class="secondary" id="add-training-model">＋ 添加模型</button></div>
         <div id="training-models" class="training-models"></div>
@@ -24,6 +24,7 @@
         <p class="helper">相位与电长度均为度。训练表需要已知调节动作及匹配结果；仅有 mag0、deg0 的两列文件用于下方预测。</p>
       </div><div class="training-options">
         <div class="training-parameters"><label>网络最大轮数<input id="train-epochs" type="number" value="150" min="1" max="10000"></label><label>响应代理最大轮数<input id="train-surrogate-epochs" type="number" value="100" min="1" max="10000"></label><label>提前停止耐心轮数<input id="train-patience" type="number" value="25" min="1" max="10000"></label><label>批大小<input id="train-batch-size" type="number" value="128" min="1" max="8192"></label><label>随机种子<input id="train-seed" type="number" value="42" min="0"></label><label>训练设备<select id="train-device"><option value="cpu">CPU</option><option value="cuda">CUDA GPU</option></select></label></div>
+        <details class="training-advanced"><summary>MDN / 残差集成参数</summary><div class="training-parameters"><label>MDN 混合分量<input id="train-mdn-components" type="number" value="5" min="1" max="32"></label><label>高反射加权强度<input id="train-high-reflection-weight" type="number" value="2" min="0" max="100" step="0.1"></label><label>集成子网络数量<input id="train-ensemble-size" type="number" value="10" min="1" max="16"></label><label>初值搜索每轴网格数<input id="train-baseline-grid" type="number" value="9" min="2" max="33"></label><label>归一化残差上限<input id="train-residual-limit" type="number" value="0.25" min="0.001" max="1" step="0.05"></label><label>匹配辅助任务权重<input id="train-aux-weight" type="number" value="0.2" min="0" max="100" step="0.1"></label></div><p class="helper">新增网络按原 PKL 思路重新实现，需重新训练。响应初值由实测响应代理搜索得到；这些参数只作用于对应的新模型。</p></details>
         <div class="training-action-row"><button class="primary" id="training-start" disabled>开始训练所选模型</button><button class="secondary" id="training-cancel" disabled>取消训练</button></div>
         <p class="helper">在本机依次训练，不覆盖既有权重。全部成功后，点击“启用本次权重”切换预测模型。</p>
       </div></div>
@@ -58,9 +59,9 @@
         <div class="evaluation-window"><label>评估起点 / s<input id="evaluation_start_s" type="number" min="0" step="0.01" placeholder="完整波形起点"></label><label>评估终点 / s<input id="evaluation_end_s" type="number" min="0" step="0.01" placeholder="完整波形终点"></label><p>脉冲数据只在相同有功率窗口内比较，避免关断后的零功率影响判定。切换显示通道不改变净输入功率的评估依据。</p></div>
         <div class="wave-import"><label class="file-button">↥ 导入功率 Excel / CSV<input type="file" id="wave-file" accept=".xlsx,.csv"></label><select id="wave-source-select" aria-label="波形来源"><option value="measured">实测数据</option><option value="simulation">仿真数据</option></select><button class="link" id="wave-template">下载波形模板</button></div>
         <div id="wave-upload-status" class="wave-upload-status" role="status" aria-live="polite">尚未导入波形文件。功率波形用于稳定性验证，不由模型直接生成。</div>
-        <details class="thresholds"><summary>稳定性判据与比较明细 <span>可调整</span></summary><p>默认使用最后40%时间段；CV≤2%、峰峰纹波≤5%、稳态偏差≤2%、漂移≤1%、全程超调≤20%。所有指标均达标后，按归一化指标均值选优。阈值需按设备要求调整。</p><div class="threshold-grid"><label>CV 上限 / %<input id="max_cv_pct" type="number" value="2" min="0.01" step="0.1"></label><label>纹波上限 / %<input id="max_ripple_pct" type="number" value="5" min="0.01" step="0.1"></label><label>偏差上限 / %<input id="max_error_pct" type="number" value="2" min="0.01" step="0.1"></label><label>漂移上限 / %<input id="max_drift_pct" type="number" value="1" min="0.01" step="0.1"></label><label>超调上限 / %<input id="max_overshoot_pct" type="number" value="20" min="0.01" step="1"></label><label>稳态起点 / 时间比例<input id="steady_start_fraction" type="number" value="0.6" min="0.01" max="0.99" step="0.05"></label></div><button class="secondary" id="reanalyze" disabled>应用判据并重新比较</button><div class="table-scroll" id="metric-table"></div><p class="helper">稳定判定仅描述当前工况、阈值与观察窗口。若三者均未达标，会明确显示“没有稳定方案”。</p></details>
+        <details class="thresholds"><summary>稳定性判据与比较明细 <span>可调整</span></summary><p>默认使用最后40%时间段；CV≤2%、峰峰纹波≤5%、稳态偏差≤2%、漂移≤1%、全程超调≤20%。所有指标均达标后，按归一化指标均值选优。阈值需按设备要求调整。</p><div class="threshold-grid"><label>CV 上限 / %<input id="max_cv_pct" type="number" value="2" min="0.01" step="0.1"></label><label>纹波上限 / %<input id="max_ripple_pct" type="number" value="5" min="0.01" step="0.1"></label><label>偏差上限 / %<input id="max_error_pct" type="number" value="2" min="0.01" step="0.1"></label><label>漂移上限 / %<input id="max_drift_pct" type="number" value="1" min="0.01" step="0.1"></label><label>超调上限 / %<input id="max_overshoot_pct" type="number" value="20" min="0.01" step="1"></label><label>稳态起点 / 时间比例<input id="steady_start_fraction" type="number" value="0.6" min="0.01" max="0.99" step="0.05"></label></div><button class="secondary" id="reanalyze" disabled>应用判据并重新比较</button><div class="table-scroll" id="metric-table"></div><p class="helper">稳定判定仅描述当前工况、阈值与观察窗口。若所选模型均未达标，会明确显示“没有稳定方案”。</p></details>
       </section>
     </div>
     <footer><span>CallMyNet / 开放的模型调节工作台</span><span id="footer-state">推理在本地运行 · 支持 Skill 与 HTTP API 调用</span></footer>
-  </main><script src="assets/app.js?v=2.0.0"></script><script src="assets/training.js?v=2.0.0"></script>
+  </main><script src="assets/app.js?v=2.1.0"></script><script src="assets/training.js?v=2.1.0"></script>
 </body></html>
