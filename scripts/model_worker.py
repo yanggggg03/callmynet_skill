@@ -40,7 +40,7 @@ def main():
             _, _, candidates, _, _, _ = runner.candidates(x, request["candidates"], request["seed"])
         payload = {"metadata": info, "candidates": candidates.cpu().tolist()}
     else:
-        # Evaluate EVERY scheme and ALL Flow candidates with this SAME response model.
+        # Use one response model to keep candidate scores comparable.
         batches = request["candidate_sets"]
         output = []
         with torch.inference_mode():

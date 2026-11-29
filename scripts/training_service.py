@@ -196,7 +196,7 @@ class TrainingService:
         try:
             self.python = config['python_executable']
             folder = Path(self.job['folder'])
-            # Built-in preparation runs exactly once, all architectures receive this same archive.
+            # Share one prepared archive and split across models.
             self._spawn({'mode': 'prepare', 'runtime_dir': str(ROOT / 'models/residual_mlp'),
                          'source': str(folder / 'training_linear.csv'), 'data': self.job['data'],
                          'config': str(folder / 'data_config.json'), 'summary': str(folder / 'data_summary.json')})

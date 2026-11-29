@@ -185,7 +185,7 @@ def run_models(config, request):
               "training_comparison_verification": comparison_verification,
               "selection_status": "awaiting_waveforms", "waveforms": [],
               "notice": "预计结果由同一个响应代理评分；动态稳定性须由同工况实测或仿真功率波形验证。"}
-    # Bind future waveforms to this exact inference run; no stale result reuse.
+    # Waveform validation uses this ID to reject data from other runs.
     bundle["run_id"] = hashlib.sha256(json.dumps(bundle, sort_keys=True, ensure_ascii=False).encode()).hexdigest()[:20]
     return bundle
 

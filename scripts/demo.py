@@ -8,7 +8,7 @@ def make_demo():
     run_id = "demo-paper-shaped-20kw"
     records = [{"sample_id": "1", "mag": -3.8, "deg": -127.2},
                {"sample_id": "2", "mag": -2.4, "deg": -117.6}]
-    # Preset illustrative actions near the screenshot coverage. These are NOT network inference.
+    # Preset example actions; no model inference is performed here.
     actions = [(50.10,39.20,.055),(51.30,39.35,.052),(52.70,39.15,.061)]
     predictions = []
     for record in records:
