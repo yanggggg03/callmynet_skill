@@ -13,6 +13,10 @@ python -B scripts/server.py
 
 Windows也可运行 `./start_panel.ps1`；已有训练环境时指定 `-Python '你的Python完整路径'`。打开 **http://127.0.0.1:8765/**。
 
+Windows 一键打开：双击 `Open-CallMyNet.cmd`。入口会自动在后台启动本地服务，等待服务就绪后打开浏览器；服务已运行时直接复用。关闭网页后服务继续运行，重启电脑后再次双击即可。可右键此文件创建快捷方式，放到桌面。
+
+需要指定 Python 环境或端口时，运行 `./open_panel.ps1 -Python '你的Python完整路径' -Port 8765`。启动日志保存在 `runs/panel/`。此入口负责启动面板，训练和预测仍需先安装依赖。
+
 ## 在窗口中训练
 
 1. 在“本地模型训练”中添加模型，选择网络类型和名称。内置残差MLP、Fourier ResMLP和条件Flow；数量从1个开始，单次最多16个模型项。同一种网络可以重复添加，各自训练、保存。

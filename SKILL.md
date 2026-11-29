@@ -9,7 +9,7 @@ Use this repository's local browser workspace or HTTP runtime. Neural networks r
 
 ## Local workspace
 
-Start `python -B scripts/server.py`, or `start_panel.ps1 -Python <PyTorch Python>`, then open http://127.0.0.1:8765/. Reuse a matching service when its health identifies callmynet-skill and supports version2 training endpoints. GitHub only hosts the frontend; training and inference require a local service.
+On Windows, launch `Open-CallMyNet.cmd` for one-click startup, or run `open_panel.ps1 -Python <PyTorch Python>` with a specific environment. The launcher reuses a healthy version2 callmynet-skill service or starts it in the background, waits for readiness, then opens http://127.0.0.1:8765/. When the user asks to open the panel, run this launcher rather than only providing the URL. Use `-NoBrowser` when opening the page separately through the host app. Startup logs are in runs/panel/. Alternatively start `python -B scripts/server.py` in the foreground. GitHub only hosts the frontend; training and inference require a local service.
 
 Let the user choose model count, types and names. Built-ins are residual MLP, Fourier ResMLP and conditional Flow; the same type can appear multiple times. Do not force all three. Local developers can register compatible networks; read [references/training.md](references/training.md) for extension and training API details.
 
