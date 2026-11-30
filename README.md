@@ -1,4 +1,4 @@
-# CallMyNet
+# RF MATCHING
 
 阻抗匹配模型的本地训练与预测工具。支持残差 MLP、Fourier ResMLP、条件 Flow、高反射 MDN 和响应初值残差集成，可通过网页面板、Skill 或 HTTP API 使用。
 
@@ -13,7 +13,7 @@ python -B scripts/server.py
 
 浏览器打开 [http://127.0.0.1:8765/](http://127.0.0.1:8765/)。
 
-Windows 安装依赖后也可双击 `Open-CallMyNet.cmd`。指定 Python 环境：
+Windows 安装依赖后也可双击 `Open-RF-Matching.cmd`。指定 Python 环境：
 
 ```powershell
 ./open_panel.ps1 -Python 'C:\path\to\python.exe'

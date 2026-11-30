@@ -1,6 +1,6 @@
 ---
 name: rf-matching-skill
-description: Train local RF impedance-matching networks and predict reflection coefficients from Excel or CSV with CallMyNet.
+description: Train local RF impedance-matching networks and predict reflection coefficients from Excel or CSV with RF MATCHING.
 ---
 
 # RF Matching
@@ -9,7 +9,7 @@ Resolve paths relative to this file. Run networks in the local Python/PyTorch en
 
 ## Open the panel
 
-On Windows, run `open_panel.ps1 -Python <Python executable>` or `Open-CallMyNet.cmd`. The launcher starts or reuses a background service and opens the browser. Use `-NoBrowser` if opening the page through another tool. Logs are in `runs/panel/`.
+On Windows, run `open_panel.ps1 -Python <Python executable>` or `Open-RF-Matching.cmd`. The launcher starts or reuses a background service and opens the browser. Use `-NoBrowser` if opening the page through another tool. Logs are in `runs/panel/`.
 
 For foreground use, run `python -B scripts/server.py` and open `http://127.0.0.1:8765/`. GitHub Pages hosts only the frontend.
 

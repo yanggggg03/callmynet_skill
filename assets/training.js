@@ -73,7 +73,7 @@ $('add-training-model').onclick=async()=>{
   if(S.trainingActive||S.busy)return;
   if(!S.connected||!T.types.length){
     if(!await health()||!T.types.length){
-      notice('无法加载模型类型：'+(S.connectionError||'服务未返回可用的网络类型')+'。请重新运行 Open-CallMyNet.cmd，并使用启动器打开的页面。','error');
+      notice('无法加载模型类型：'+(S.connectionError||'服务未返回可用的网络类型')+'。请重新运行 Open-RF-Matching.cmd，并使用启动器打开的页面。','error');
       return;
     }
   }
@@ -109,5 +109,5 @@ $('training-template').onclick=()=>download(localWorkbook([{name:'training',head
 health().then(connected=>{
   syncTrainingControls();
   if(connected){notice('本地服务已连接。可先训练模型，或选择已有权重进行预测。');pollTraining();}
-  else notice('未连接本地服务：'+S.connectionError+'。请重新运行 Open-CallMyNet.cmd，并使用启动器打开的页面。','error');
+  else notice('未连接本地服务：'+S.connectionError+'。请重新运行 Open-RF-Matching.cmd，并使用启动器打开的页面。','error');
 });

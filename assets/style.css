@@ -17,3 +17,84 @@ main{max-width:1600px;padding:32px 32px 24px}.intro{margin-bottom:26px}h1{font-s
 @media(prefers-reduced-motion:reduce){.upload-status[data-state=reading] .status-icon{animation:none}}
 .training-panel,.inference-selection{padding:24px 26px;margin-bottom:24px}.training-intro{font-size:12px;color:#62798d;margin:12px 0 20px}.training-layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px}.field-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}.field-heading strong{font-size:13px}.field-heading .secondary{font-size:11px;padding:7px 10px}.training-models{display:flex;flex-direction:column;gap:10px}.training-model-row{display:grid;grid-template-columns:24px minmax(130px,1fr) minmax(100px,1fr) auto;gap:10px;align-items:end;padding:12px;background:#f6f9fb;border:1px solid var(--line);border-radius:7px}.training-model-row label{font-size:10px}.training-model-row input,.training-model-row select{font-size:12px;padding:8px;margin-top:5px}.draft-index{align-self:center;font-size:12px;color:#8a9ba9}.training-model-row button{font-size:11px;margin-bottom:8px}.training-file-row{display:flex;align-items:center;gap:16px;margin:18px 0 12px}.training-file-status{font-size:12px;line-height:1.8;color:#45677c;overflow-wrap:anywhere}.training-units,.training-parameters{display:grid;grid-template-columns:1fr 1fr;gap:13px;margin-top:15px}.training-units label,.training-parameters label{font-size:11px}.training-options{border-left:1px solid var(--line);padding-left:28px}.training-parameters{margin-top:0}.training-action-row{display:flex;gap:12px;margin-top:20px}.training-action-row .primary{flex:1}.training-action-row button{font-size:12px}.training-job{margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}.training-job progress{width:100%;height:9px;accent-color:var(--accent)}#training-summary{font-size:12px;color:#567185;margin:12px 0;overflow-wrap:anywhere}.training-job details{margin-top:15px;color:#5b7589;font-size:12px}.training-job pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow-y:auto;background:#172e40;color:#d5e6f1;border-radius:6px;font:11px/1.8 Consolas,monospace;padding:15px}.checkpoint-path{white-space:normal;overflow-wrap:anywhere;min-width:180px;max-width:460px;font:11px/1.6 Consolas,monospace}.inference-models{display:flex;flex-wrap:wrap;gap:12px;margin-top:17px}.inference-model{display:flex;align-items:center;gap:10px;min-width:185px;padding:12px 16px;border:1px solid var(--line);background:#f9fafc;border-radius:7px;cursor:pointer}.inference-model input{display:block;width:15px;height:15px;margin:0;accent-color:var(--accent)}.inference-model strong{font-size:12px;color:#3e596e;font-weight:600}.inference-model small{display:block;font-size:10px;color:#718599;margin-top:5px}.inference-model.ready{border-color:#c0dbcf;background:#f5fbf8}.inference-model:has(input:checked){border-color:#49967a;background:#edf8f2}.evaluator-field{display:flex;align-items:center;gap:14px;margin-top:18px;font-size:12px}.evaluator-field select{width:auto;min-width:180px;margin:0;font-size:12px}.training-file-row .upload-button{padding:10px 14px;font-size:12px}
 @media(max-width:900px){.training-layout{grid-template-columns:1fr}.training-options{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}}@media(max-width:650px){.training-panel,.inference-selection{padding:18px 16px}.training-model-row{grid-template-columns:20px 1fr auto}.training-model-row label:nth-child(3){grid-column:2;grid-row:2}.training-model-row button{grid-column:3;grid-row:1/3;align-self:center}.training-file-row{flex-wrap:wrap;gap:12px}.training-file-row .upload-button{flex-basis:auto}.training-action-row{flex-wrap:wrap}.training-action-row button{flex:1}.inference-model{flex:1;min-width:0;flex-basis:100%}.evaluator-field{flex-direction:column;align-items:stretch;gap:8px}.evaluator-field select{width:100%}}
+
+/* RF MATCHING: conditional-flow palette */
+:root {
+  --bg: #f5f3f9;
+  --ink: #272039;
+  --muted: #625b73;
+  --line: #ded9e8;
+  --accent: #5c428b;
+  --wash: #f3effa;
+  --tint: #e9e2f6;
+  --surface: #fbfaff;
+  --purple-ink: #41305f;
+  --focus: #7654ba;
+}
+.topbar { background: #fcfbff; }
+.brand { color: #2f2347; letter-spacing: .035em; }
+.brand small, label, .training-intro, .helper, .workflow li, .workflow small,
+.upload-copy p, .upload-copy>span, .input-preview td:first-child, .format-help,
+.manual-input p, .run-bar p, .result-meta, .sample-toolbar, .download-bar span,
+.status-copy p, .status-copy>span, .empty p, .inference-model small,
+.training-file-status, #training-summary, .training-job details, footer { color: var(--muted); }
+.brand-mark { background: #34264d; color: #e5bdff; }
+.top-right .quiet, .secondary { background: #fcfbff; border-color: var(--line); color: var(--purple-ink); }
+.connection.ready { color: #4b477c; }
+.connection.ready:before { background: #7962af; }
+.intro {
+  min-height: clamp(200px, 18vw, 258px);
+  padding: clamp(26px, 3.5vw, 54px);
+  border-radius: 14px;
+  background: #150f2d url('conditional-flow.jpg') center / cover no-repeat;
+  color: #fcf8ff;
+}
+.intro > div { width: min(48%, 570px); }
+.intro h1 {
+  color: #fcf8ff; font: 700 clamp(38px, 4.2vw, 68px)/1.05 Inter, "Segoe UI", sans-serif;
+  letter-spacing: -.045em;
+}
+.intro h2 { font-size: clamp(16px, 1.45vw, 22px); margin-top: 13px; color: #ede1fc; }
+.intro p { margin-top: 10px; color: #d1c5e2; }
+.workflow .current>span, .upload-button { background: #463064; border-color: #463064; color: white; }
+.workflow .current b, .upload-copy h3, .inference-model strong, .status-copy strong,
+.empty h3, .preview-heading { color: var(--purple-ink); }
+.workflow li>span, input, select, .mode-switch, .upload-status { border-color: var(--line); }
+.workflow .complete>span, .inference-model.ready, .recommendation, .notice.success,
+.upload-status[data-state=success] { background: var(--wash); border-color: #d4c7e9; }
+.notice, .notice.success { color: var(--purple-ink); border-left-color: #886bb4; background: #efeaf7; }
+.notice.error, .notice.demo { border-left-color: currentColor; }
+.notice.error { background: #fff0ee; }
+.notice.demo { background: #fff6e8; }
+.step, .badge, .model-chips span, .mode-switch, .status-icon, .upload-symbol,
+.empty-icon { color: var(--muted); background: var(--wash); }
+.badge.success, .inference-model:has(input:checked), .model-chips span.ready,
+.upload-zone.dragover { color: var(--accent); background: var(--tint); }
+.inference-model:has(input:checked) { border-color: #9579be; }
+.badge.error { background: #fff0ee; color: #973e3c; }
+.badge.demo { background: #fff4dd; color: #805821; }
+.link, .format-help .link, .recommendation .caption, .coefficient-output>span,
+.recommendation p, .upload-status[data-state=success] strong { color: #5a4770; }
+.mode-switch button { color: var(--muted); }
+.mode-switch button.active { color: var(--purple-ink); }
+.training-model-row, .manual-input, .upload-zone, .inference-model,
+.upload-status, .preview-heading, th { background-color: var(--surface); }
+.upload-zone { border-color: #b6a9c8; }
+.training-job pre { background: #241c35; color: #e5daf6; }
+.upload-status[data-state=success] .status-icon { background: var(--accent); }
+.recommendation strong, .coefficient-output>b { color: var(--purple-ink); }
+.coefficient-output { border-bottom-color: var(--line); }
+tr.best td { background: var(--wash); }
+.run-bar button:disabled { background: #e7e2ed; color: #746e80; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible,
+summary:focus-visible, .upload-button:focus-within { outline: 2px solid var(--focus); }
+@media (max-width: 650px) {
+  .intro {
+    min-height: 202px; padding: 24px 20px;
+    background-image: linear-gradient(90deg, #150f2df5, #150f2dc9 51%, #150f2d44),
+                      url('conditional-flow.jpg');
+    background-position: center, 73% center;
+  }
+  .intro > div { width: min(100%, 360px); }
+  .intro p { max-width: 25em; }
+}
