@@ -1,5 +1,4 @@
 import base64
-import copy
 import json
 import sys
 import shutil
@@ -10,7 +9,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
-from core import MODEL_IDS, ROOT, analyze_waveforms, load_config
+from core import ROOT, load_config
 from training_service import TrainingService, parameters, training_rows
 from model_registry import registry, valid_id
 
@@ -76,16 +75,6 @@ class TrainingTests(unittest.TestCase):
             self.assertEqual(service.snapshot()['status'], 'interrupted')
             with self.assertRaises(ValueError):
                 service.activate('job1')
-
-    def test_one_and_two_model_waveforms_require_selected_members(self):
-        rows = [{'run_id': 'r', 'sample_id': '1', 'scenario_id': 's', 'model_id': mid,
-                 'time_s': i/100, 'power_w': 1000, 'target_w': 1000}
-                for mid in ('copy_a', 'copy_b') for i in range(101)]
-        result = analyze_waveforms({'rows': rows, 'model_ids': ['copy_a', 'copy_b']})
-        self.assertEqual(len(result['metrics']), 2)
-        with self.assertRaisesRegex(ValueError, '全部'):
-            analyze_waveforms({'rows': rows[:101], 'model_ids': ['copy_a', 'copy_b']})
-        self.assertEqual(len(analyze_waveforms({'rows': rows[:101], 'model_ids': ['copy_a']})['metrics']), 1)
 
 
 if __name__ == '__main__':

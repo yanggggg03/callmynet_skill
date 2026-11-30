@@ -35,43 +35,6 @@ mag0,deg0
 
 `/api/read-input` 负责解析和校验文件，`/api/predict` 负责计算。面板更换文件、单位或输入模式后会清空旧结果。
 
-## 功率波形
-
-上传 Excel/CSV，每批包含所选全部模型在同一工况下的时间序列：
-
-```csv
-run_id,sample_id,scenario_id,model_id,time_s,power_w,target_w,source
-本次推理编号,1,experiment-001,residual_mlp,0,900,1000,measured
-```
-
-| 字段 | 说明 |
-| --- | --- |
-| run_id | 当前推理返回的批次编号 |
-| sample_id | 输入样本序号 |
-| scenario_id | 实验或仿真工况编号 |
-| model_id | 本次选择的模型 ID，与配置或训练任务一致 |
-| time_s | 时间，秒；非负且每个模型内唯一 |
-| power_w | 净输入功率，W；非负 |
-| target_w | 固定目标功率，W；大于 0 |
-| source | `measured`、`simulation` 或 `demo` |
-
-同批模型必须使用相同的目标、时间网格和数据来源。独立波形比较可以自定 `run_id`，验证预测结果时必须匹配当前批次和样本。`demo` 仅用于合成示例。
-
-可选列 `incident_power_w`、`reflected_power_w` 必须同时覆盖全部采样，并满足：
-
-```text
-0 ≤ reflected_power_w ≤ incident_power_w
-power_w = incident_power_w - reflected_power_w
-```
-
-这些量须来自同一测量参考面；净输入功率不等同于考虑装置损耗后的实际吸收功率。
-
-通过 `options.evaluation_start_s`、`options.evaluation_end_s` 设置共同评估窗口，例如脉冲的有功率区间。程序保留完整曲线，不自动插值或裁剪时间轴。
-
-默认取评估窗口最后 40% 为稳态段，计算 CV、峰峰值、目标误差和漂移；后三者按目标功率归一化。漂移为线性回归斜率乘稳态时长。超调与调节时间在整个评估窗口计算。各项指标与阈值之比的均值作为评分，越低越好。仅全部阈值通过的方案参与选优；无达标方案时 `winner=null`。
-
-内置示例参考《ICRF 阻抗匹配反馈控制系统的设计与实现》图 3.41、3.42 的脉冲形态，采用约 20 kW 平台和 1.00～5.95 秒评估窗口。示例由预设参数生成，不是论文原始数据或模型性能记录。
-
 ## HTTP API
 
 默认服务地址：`http://127.0.0.1:8765`。
@@ -81,14 +44,12 @@ power_w = incident_power_w - reflected_power_w
 | GET /api/health | 服务版本、模型 ID、权重状态和评估器 |
 | POST /api/read-input | 读取预测 Excel/CSV |
 | POST /api/predict | 生成候选并用共用响应代理评分 |
-| POST /api/analyze-waveforms | 检查波形、计算指标和选优 |
 | POST /api/export | 导出结果包，返回 XLSX 二进制 |
 | POST /api/training/start | 启动训练任务 |
 | GET /api/training/status | 查看状态、日志和权重位置 |
 | POST /api/training/cancel | 取消训练 |
 | POST /api/training/activate | 启用成功任务的权重 |
 | GET /api/templates/input.xlsx | 预测输入模板 |
-| GET /api/templates/waveforms.xlsx | 波形模板 |
 | GET /api/demo | 合成示例结果 |
 
 预测请求：
@@ -113,25 +74,7 @@ power_w = incident_power_w - reflected_power_w
 | estimated_matched_real / estimated_matched_imag | 复反射系数分量 |
 | estimated_reflected_power_ratio | 幅值平方 |
 
-波形分析请求示意：
-
-```json
-{
-  "source": "measured",
-  "expected_run_id": "当前推理编号",
-  "model_ids": ["residual_mlp"],
-  "options": {"max_cv_pct": 2, "max_error_pct": 2},
-  "rows": [
-    {"run_id": "当前推理编号", "sample_id": "1", "scenario_id": "case-1",
-     "model_id": "residual_mlp", "time_s": 0, "power_w": 1000,
-     "target_w": 1000, "source": "measured"}
-  ]
-}
-```
-
-示意只列一行，实际须提供完整时间序列及全部所选模型。文件上传可用 `filename`、`content_base64` 替代 `rows`。响应含 `metrics`、`waveforms`、`winner`、`selection_status` 和 `settings`。将响应放入预测包的 `waveform_analysis` 字段，再提交给 `/api/export`。
-
-反射系数来自共用响应代理。功率波形用于评估动态稳定性，不能替代新的反射幅相测量。
+将预测响应提交给 `/api/export`，可下载包含模型预测结果、预计推荐和说明的 Excel 文件。
 
 ## GitHub Pages
 

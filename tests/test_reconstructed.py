@@ -152,12 +152,6 @@ print('density, deterministic sampling, finite gradients, bounded outputs and ba
                 repeated = run_models(config, pair_request)
                 self.assertEqual(pair['predictions'], repeated['predictions'])
                 self.assertEqual({p['candidate_count'] for p in pair['predictions']}, {5, 7})
-                waveforms = [{'run_id': bundle['run_id'], 'sample_id': 1, 'scenario_id': 'smoke',
-                    'model_id': key, 'time_s': i/100, 'power_w': 1000, 'target_w': 1000}
-                    for key in types for i in range(101)]
-                analysis = post('/api/analyze-waveforms', {'rows': waveforms, 'model_ids': types, 'expected_run_id': bundle['run_id']})
-                self.assertEqual(len(analysis['metrics']), 5)
-                bundle['waveform_analysis'] = analysis
                 exported = post('/api/export', bundle)
                 with zipfile.ZipFile(io.BytesIO(exported)) as workbook:
                     sheet = ET.fromstring(workbook.read('xl/worksheets/sheet1.xml'))

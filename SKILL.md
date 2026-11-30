@@ -1,6 +1,6 @@
 ---
 name: rf-matching-skill
-description: Train local RF impedance-matching networks, predict reflection coefficients from Excel or CSV, and compare measured or simulated power waveforms with CallMyNet.
+description: Train local RF impedance-matching networks and predict reflection coefficients from Excel or CSV with CallMyNet.
 ---
 
 # RF Matching
@@ -33,6 +33,6 @@ Select one or more trained models and one response evaluator from that selection
 
 Report linear reflection magnitude `|Gamma|` and phase in degrees. Keep real/imaginary components in API and Excel output; reflected power ratio is `|Gamma|²`. Label these values as response-surrogate estimates.
 
-For dynamic comparison, import measured or simulated traces for every selected model, bound to the current `run_id`, `sample_id` and `scenario_id`. Require the same initial condition, target, time grid and observation window. Without traces, report an estimated recommendation awaiting verification. If no scheme passes every stability threshold, report no stable scheme. Do not present synthesized traces as model responses.
+Recommend the candidate with the lowest estimated reflected power ratio for each input.
 
-Read [interface.md](references/interface.md) for schemas and metrics. Export predictions, supplied waveforms and analysis as Excel. Hardware control is not implemented.
+Read [interface.md](references/interface.md) for input and output schemas. Export predictions and per-sample recommendations as Excel. Hardware control is not implemented.

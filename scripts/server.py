@@ -7,7 +7,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
-from core import ROOT, MODEL_IDS, analyze_waveforms, export_bundle, file_rows, load_config, run_models, status, validate_records
+from core import ROOT, export_bundle, file_rows, load_config, run_models, status, validate_records
 from demo import make_demo
 from excel_writer import write_workbook
 from training_service import TrainingService
@@ -63,8 +63,6 @@ class Handler(BaseHTTPRequestHandler):
                 name = path.rsplit("/", 1)[-1]
                 if name == "input.xlsx":
                     columns = ("mag", "deg")
-                elif name == "waveforms.xlsx":
-                    columns = ("run_id", "sample_id", "scenario_id", "model_id", "time_s", "power_w", "target_w", "source", "incident_power_w", "reflected_power_w")
                 else:
                     return self.send(404, {"error": "Unknown template"})
                 memory = io.BytesIO()
@@ -107,10 +105,6 @@ class Handler(BaseHTTPRequestHandler):
                 self.send(200, bundle)
             elif path == "/api/read-input":
                 self.send(200, {"records": validate_records(file_rows(data), data.get("magnitude_unit", "linear"))})
-            elif path == "/api/analyze-waveforms":
-                if "content_base64" in data:
-                    data["rows"] = file_rows(data)
-                self.send(200, analyze_waveforms(data))
             elif path == "/api/export":
                 self.send(200, export_bundle(data), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "matching_results.xlsx")
             else:

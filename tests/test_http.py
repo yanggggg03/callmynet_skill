@@ -41,8 +41,14 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(error.exception.code, 403)
 
     def test_templates_are_xlsx(self):
-        response = urllib.request.urlopen(self.url + "/api/templates/waveforms.xlsx")
+        response = urllib.request.urlopen(self.url + "/api/templates/input.xlsx")
         self.assertEqual(response.read(2), b"PK")
+
+    def test_removed_routes_return_404(self):
+        for path, data in [("/api/templates/waveforms.xlsx", None), ("/api/analyze-waveforms", b"{}")]:
+            with self.subTest(path=path), self.assertRaises(urllib.error.HTTPError) as error:
+                urllib.request.urlopen(self.url + path, data=data)
+            self.assertEqual(error.exception.code, 404)
 
     def test_private_config_is_not_served(self):
         with self.assertRaises(urllib.error.HTTPError) as error:

@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <title>CallMyNet · 模型训练与调节工作台</title>
-  <link rel="stylesheet" href="assets/style.css?v=2.1.0">
+  <link rel="stylesheet" href="assets/style.css?v=2.2.0">
 </head>
 <body>
   <header class="topbar"><a class="brand" href="./"><span class="brand-mark">≈</span><span>CallMyNet <small>调节工作台</small></span></a><div class="top-right"><span class="connection" id="connection">正在连接本地服务</span><a href="https://github.com/yanggggg03/callmynet_skill" target="_blank" rel="noreferrer">GitHub ↗</a><button class="quiet" id="settings-toggle">连接设置</button></div></header>
   <main>
-    <section class="intro"><div><div class="eyebrow">RF MATCHING / LOCAL MODEL WORKSPACE</div><h1>模型训练与调节工作台</h1><p>选择模型、训练本地权重，上传工况数据，比较反射系数与功率波形。</p></div><span class="local-badge">本地训练与推理</span></section>
+    <section class="intro"><div><div class="eyebrow">RF MATCHING / LOCAL MODEL WORKSPACE</div><h1>模型训练与调节工作台</h1><p>选择模型、训练本地权重，上传工况数据，比较各方案的预计反射系数。</p></div><span class="local-badge">本地训练与推理</span></section>
     <section class="settings hidden" id="settings"><label>推理服务地址 <input id="api-url" placeholder="http://127.0.0.1:8765"></label><button id="connect">连接服务</button><p>本地运行时留空即可。GitHub 页面需先启动本地服务并允许页面来源；浏览器若限制连接，请直接打开本地面板。</p></section>
-    <ol class="workflow" aria-label="处理流程"><li id="flow-input" class="current"><span>01</span><div><b>上传数据</b><small>识别并校验输入工况</small></div></li><li id="flow-results"><span>02</span><div><b>模型计算</b><small>比较方案与反射系数</small></div></li><li id="flow-wave"><span>03</span><div><b>波形验证</b><small>导入功率数据评估稳定性</small></div></li></ol>
+    <ol class="workflow" aria-label="处理流程"><li id="flow-input" class="current"><span>01</span><div><b>上传数据</b><small>识别并校验输入工况</small></div></li><li id="flow-results"><span>02</span><div><b>模型计算</b><small>比较方案与反射系数</small></div></li></ol>
     <div class="notice" id="notice" role="status">正在检查推理服务与模型权重。</div>
     <section class="card training-panel">
       <div class="section-heading"><div><span class="step">训练</span><h2>本地模型训练</h2></div><span class="badge" id="training-badge">尚未开始</span></div>
@@ -47,21 +47,9 @@
       <section class="card results-panel">
         <div class="section-heading"><div><span class="step">02</span><h2>调节结果</h2></div><span id="result-mode" class="badge">待运行</span></div>
         <div id="results-content"><div class="empty" id="result-empty"><span class="empty-icon" aria-hidden="true">↗</span><h3 id="result-empty-title">尚无计算结果</h3><p id="result-empty-detail">上传并校验工况数据后，点击“开始计算”。</p></div><div id="result-data" class="hidden"><div class="result-meta" id="result-meta"></div><div class="recommendation" id="recommendation"></div><div class="sample-toolbar"><label>查看样本 <select id="sample-select"></select></label><span id="run-id"></span></div><div class="table-scroll"><table><thead><tr><th>模型</th><th>L1 / <span class="length-unit">°</span></th><th>L2 / <span class="length-unit">°</span></th><th>反射系数 |Γ|</th><th>相位 / °</th></tr></thead><tbody id="result-rows"></tbody></table></div><p class="helper" id="result-note"></p></div></div>
-        <div class="download-bar"><span>导出全部样本结果与已接入的波形</span><button id="export" class="secondary" disabled>↓ 下载结果 Excel</button></div>
-      </section>
-      <section class="card waveform-panel">
-        <div class="section-heading"><div><span class="step">03</span><h2>功率波形</h2></div><span class="badge" id="wave-source">待接入</span></div>
-        <div class="wave-toolbar"><div class="legend" id="legend"><span><i class="target-dash"></i>目标</span></div><button class="link" id="reset-zoom">重置视图</button></div>
-        <div class="channel-toolbar"><label>功率通道 <select id="power-channel"><option value="power_w">净输入功率 Pin − Pref</option><option value="incident_power_w" disabled>入射功率 Pin</option><option value="reflected_power_w" disabled>反射功率 Pref</option></select></label><span>用于比较当前工况下的调节稳定性</span></div>
-        <div id="chart-box"><div id="wave-empty" class="empty"><span class="empty-icon">∿</span><h3>等待功率波形</h3><p>导入本次选中模型的实测或仿真功率时间序列，观察稳定性。静态反射系数预测不能代替动态波形。</p></div><svg id="chart" class="hidden" viewBox="0 0 720 310" role="img" aria-label="所选模型功率波形对比"></svg><div id="chart-tooltip" class="chart-tooltip hidden"></div></div>
-        <div class="zoom-control hidden" id="zoom-control"><label>时间缩放 <input id="zoom" type="range" min="1" max="8" step="0.2" value="1"></label><label>观察位置 <input id="pan" type="range" min="0" max="100" value="0"></label></div>
-        <div id="metrics" class="metrics"><div><span>稳态波动 CV</span><strong>—</strong></div><div><span>峰峰纹波 / 目标</span><strong>—</strong></div><div><span>稳态偏差</span><strong>—</strong></div><div><span>调节判定</span><strong>待验证</strong></div></div>
-        <div class="evaluation-window"><label>评估起点 / s<input id="evaluation_start_s" type="number" min="0" step="0.01" placeholder="完整波形起点"></label><label>评估终点 / s<input id="evaluation_end_s" type="number" min="0" step="0.01" placeholder="完整波形终点"></label><p>脉冲数据只在相同有功率窗口内比较，避免关断后的零功率影响判定。切换显示通道不改变净输入功率的评估依据。</p></div>
-        <div class="wave-import"><label class="file-button">↥ 导入功率 Excel / CSV<input type="file" id="wave-file" accept=".xlsx,.csv"></label><select id="wave-source-select" aria-label="波形来源"><option value="measured">实测数据</option><option value="simulation">仿真数据</option></select><button class="link" id="wave-template">下载波形模板</button></div>
-        <div id="wave-upload-status" class="wave-upload-status" role="status" aria-live="polite">尚未导入波形文件。功率波形用于稳定性验证，不由模型直接生成。</div>
-        <details class="thresholds"><summary>稳定性判据与比较明细 <span>可调整</span></summary><p>默认使用最后40%时间段；CV≤2%、峰峰纹波≤5%、稳态偏差≤2%、漂移≤1%、全程超调≤20%。所有指标均达标后，按归一化指标均值选优。阈值需按设备要求调整。</p><div class="threshold-grid"><label>CV 上限 / %<input id="max_cv_pct" type="number" value="2" min="0.01" step="0.1"></label><label>纹波上限 / %<input id="max_ripple_pct" type="number" value="5" min="0.01" step="0.1"></label><label>偏差上限 / %<input id="max_error_pct" type="number" value="2" min="0.01" step="0.1"></label><label>漂移上限 / %<input id="max_drift_pct" type="number" value="1" min="0.01" step="0.1"></label><label>超调上限 / %<input id="max_overshoot_pct" type="number" value="20" min="0.01" step="1"></label><label>稳态起点 / 时间比例<input id="steady_start_fraction" type="number" value="0.6" min="0.01" max="0.99" step="0.05"></label></div><button class="secondary" id="reanalyze" disabled>应用判据并重新比较</button><div class="table-scroll" id="metric-table"></div><p class="helper">稳定判定仅描述当前工况、阈值与观察窗口。若所选模型均未达标，会明确显示“没有稳定方案”。</p></details>
+        <div class="download-bar"><span>导出全部样本的预测结果与推荐方案</span><button id="export" class="secondary" disabled>↓ 下载结果 Excel</button></div>
       </section>
     </div>
     <footer><span>CallMyNet / 开放的模型调节工作台</span><span id="footer-state">推理在本地运行 · 支持 Skill 与 HTTP API 调用</span></footer>
-  </main><script src="assets/app.js?v=2.1.0.1"></script><script src="assets/training.js?v=2.1.0.1"></script>
+  </main><script src="assets/app.js?v=2.2.0"></script><script src="assets/training.js?v=2.2.0"></script>
 </body></html>

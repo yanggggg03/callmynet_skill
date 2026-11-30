@@ -1,6 +1,6 @@
 # 训练与模型扩展
 
-数据列和面板操作见 [README](../README.md)，预测及波形接口见 [interface.md](interface.md)。
+数据列和面板操作见 [README](../README.md)，预测接口见 [interface.md](interface.md)。
 
 ## 启动训练
 
@@ -67,7 +67,7 @@ runs/training/<任务编号>/
 | mdn_high_reflection | 高反射加权的混合密度网络 |
 | response_residual_aux | 响应初值、残差 MLP 集成与辅助匹配任务 |
 
-五类网络均接收同一六列训练表及固定划分，不需要额外提供物理初值。预测输入为初始幅值、相位，输出经共用评估器评分的 L1、L2、匹配后复反射系数。API、波形绑定和 Excel 格式一致；候选数量随网络变化。
+五类网络均接收同一六列训练表及固定划分，不需要额外提供物理初值。预测输入为初始幅值、相位，输出经共用评估器评分的 L1、L2、匹配后复反射系数。API 和 Excel 格式一致；候选数量随网络变化。
 
 ### 高反射 MDN
 
