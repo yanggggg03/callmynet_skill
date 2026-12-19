@@ -1,4 +1,3 @@
-"""实测反射系数 Fourier ResMLP; measured input (N,2), normalized output lengths."""
 
 from networks import build
 
