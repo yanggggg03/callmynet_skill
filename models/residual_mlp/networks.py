@@ -1,5 +1,3 @@
-"""Two measured inputs; bounded lengths; independent forward-response surrogate."""
-
 import math
 
 import torch
